@@ -31,44 +31,64 @@ def icone(lang, x, y, tam):
     return f'<path transform="translate({x-tam/2:.1f} {y-tam/2:.1f}) scale({tam/24:.3f})" fill="#fff" d="{ICONES[lang]}"/>'
 
 def desenhar(repos, avatar):
-    repos = sorted(repos, key=lambda r: (r["language"] or "~", r["name"].lower()))
-    n, W, cx, cy = len(repos), 900, 450, 335
-    nos = []
-    for i, r in enumerate(repos):
-        a = 2 * math.pi * i / max(n, 1) - math.pi / 2
-        rx, ry = (360, 215) if i % 2 == 0 else (225, 130)
-        estrelas = r["stargazers_count"]
-        raio = min(22 + 5 * estrelas, 34) if estrelas else 7
-        nos.append((r["name"], r["language"] or "Outras", estrelas, cx + rx * math.cos(a), cy + ry * math.sin(a), raio))
-    linguas = {}
-    for no in nos:
-        linguas.setdefault(no[1], []).append(no)
-    linhas_legenda = (len(linguas) + 4) // 5
-    H = 600 + 26 * linhas_legenda
-    s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Mapa dos projetos de {USER}" font-family="\'Segoe UI\',Ubuntu,Helvetica,Arial,sans-serif">',
+    W, cx, cy = 740, 370, 260
+    grupos = {}
+    for r in sorted(repos, key=lambda r: (-r["stargazers_count"], r["name"].lower())):
+        grupos.setdefault(r["language"] or "Outras", []).append(r)
+    ordem = sorted(grupos, key=lambda l: (-len(grupos[l]), l))
+    ocupado = [(cx - 44, cy - 44, cx + 44, cy + 44)]  # áreas já usadas (começa pela foto)
+    nos, inicio = [], -math.pi / 6
+    for lang in ordem:
+        setor = 2 * math.pi * len(grupos[lang]) / max(len(repos), 1)
+        meio = inicio + setor / 2  # cada linguagem fica junta, num lado do mapa
+        inicio += setor
+        for r in grupos[lang]:
+            estrelas = r["stargazers_count"]
+            raio = min(24 + 4 * estrelas, 34) if estrelas else 7
+            nome = r["name"] if len(r["name"]) <= 20 else r["name"][:19] + "…"
+            meia = max(raio + 3, len(nome) * 3.1)
+            melhor = None
+            for d in range(70, 360, 6):  # o mais perto possível do centro, sem sobrepor
+                for k in range(61):
+                    a = meio + (k + 1) // 2 * (1 if k % 2 else -1) * 0.1
+                    x, y = cx + d * 1.35 * math.cos(a), cy + d * 0.85 * math.sin(a)
+                    caixa = (x - meia, y - raio - 5, x + meia, y + raio + 19)
+                    if 12 < caixa[0] and caixa[2] < W - 12 and caixa[1] > 55 and all(
+                            caixa[2] < o[0] or caixa[0] > o[2] or caixa[3] < o[1] or caixa[1] > o[3] for o in ocupado):
+                        nota = d + abs(a - meio) * 90
+                        if melhor is None or nota < melhor[0]:
+                            melhor = (nota, x, y, caixa)
+                if melhor and d > melhor[0]:
+                    break
+            if melhor is None:  # sem espaço: coloca abaixo do mapa
+                y = max(o[3] for o in ocupado) + raio + 10
+                melhor = (0, cx, y, (cx - meia, y - raio - 5, cx + meia, y + raio + 19))
+            _, x, y, caixa = melhor
+            ocupado.append(caixa)
+            nos.append((nome, lang, estrelas, x, y, raio))
+    base = max(o[3] for o in ocupado) + 36
+    H = int(base + 26 * ((len(ordem) - 1) // 4) + 24)
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Project map" font-family="\'Segoe UI\',Ubuntu,Helvetica,Arial,sans-serif">',
          f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22" fill="#fff0f6" stroke="#fcc2d7"/>',
-         '<text x="28" y="46" font-size="23" font-weight="800" fill="#4a0d29">Everything I build, and how it connects</text>',
-         '<text x="28" y="70" font-size="13" fill="#7a1f45">Bigger circles have stars. Lines join projects that share a language.</text>']
-    for *_, x, y, _r in nos:
-        s.append(f'<path d="M{cx} {cy}L{x:.0f} {y:.0f}" stroke="#f0ced9" fill="none"/>')
-    for lang, g in linguas.items():
+         '<text x="24" y="36" font-size="13" font-weight="800" letter-spacing="3" fill="#c2255c">PROJECT MAP</text>']
+    for lang in ordem:
+        g = [n for n in nos if n[1] == lang]
         if lang == "Outras":
             continue
         for a, b in zip(g, g[1:]):
             mx, my = (a[3] + b[3]) / 2, (a[4] + b[4]) / 2
-            s.append(f'<path d="M{a[3]:.0f} {a[4]:.0f}Q{mx+(cx-mx)*.25:.0f} {my+(cy-my)*.25:.0f} {b[3]:.0f} {b[4]:.0f}" fill="none" stroke="{CORES.get(lang, OUTRA)}" stroke-opacity=".55" stroke-width="1.5"/>')
+            s.append(f'<path d="M{a[3]:.0f} {a[4]:.0f}Q{mx+(mx-cx)*.2:.0f} {my+(my-cy)*.2:.0f} {b[3]:.0f} {b[4]:.0f}" fill="none" stroke="{CORES.get(lang, OUTRA)}" stroke-opacity=".4" stroke-width="1.4"/>')
     for nome, lang, estrelas, x, y, r in nos:
         cor = CORES.get(lang, OUTRA)
         s.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r+4}" fill="{cor}" fill-opacity=".18"/><circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{cor}"/>')
         if estrelas:
             s.append(icone(lang, x, y, r * 1.2))
-        curto = nome if len(nome) <= 22 else nome[:21] + "…"
         extra = f" ★ {estrelas}" if estrelas else ""
-        s.append(f'<text x="{x:.0f}" y="{y+r+16:.0f}" text-anchor="middle" font-size="11" font-weight="700" fill="#4a0d29" stroke="#fff0f6" stroke-width="3" paint-order="stroke">{escape(curto)}{extra}</text>')
+        s.append(f'<text x="{x:.0f}" y="{y+r+14:.0f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4a0d29" stroke="#fff0f6" stroke-width="3" paint-order="stroke">{escape(nome)}{extra}</text>')
     s.append(f'<clipPath id="v"><circle cx="{cx}" cy="{cy}" r="34"/></clipPath><image href="{avatar}" x="{cx-34}" y="{cy-34}" width="68" height="68" clip-path="url(#v)"/><circle cx="{cx}" cy="{cy}" r="36" fill="none" stroke="#e64980" stroke-width="2.5"/>')
-    for i, (lang, g) in enumerate(sorted(linguas.items(), key=lambda kv: -len(kv[1]))):
-        x, y = 28 + 172 * (i % 5), 600 + 26 * (i // 5)
-        s.append(f'<rect x="{x}" y="{y-12}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y}" font-size="12" fill="#4a0d29">{escape(lang)} · {len(g)}</text>')
+    for i, lang in enumerate(ordem):
+        x, y = 24 + 178 * (i % 4), base + 26 * (i // 4)
+        s.append(f'<rect x="{x}" y="{y-12:.0f}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y:.0f}" font-size="12" fill="#4a0d29">{escape(lang)} · {len(grupos[lang])}</text>')
     return "".join(s) + "</svg>"
 
 if __name__ == "__main__":
