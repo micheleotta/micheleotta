@@ -1,0 +1,27 @@
+name: Update language map
+
+on:
+  schedule:
+    - cron: "0 0 * * *"  # every 24 hours
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/language_map.py, .github/workflows/language-map.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/language_map.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit if the map changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/language-map.svg
+          git diff --cached --quiet || (git commit -m "Update language map" && git push)
