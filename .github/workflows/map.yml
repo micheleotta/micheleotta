@@ -1,4 +1,4 @@
-name: Atualizar mapa de projetos
+name: Projects Language Map
 
 on:
   schedule:
