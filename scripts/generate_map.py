@@ -4,7 +4,8 @@ from html import escape
 
 USER = os.environ.get("GITHUB_REPOSITORY_OWNER", "micheleotta")
 INCLUIR = {"Ethereal"}  # forks que devem aparecer mesmo assim
-IGNORAR = {USER}  # adicione aqui nomes de repositórios que não devem aparecer
+EXTRAS = ["GabrielleSchultz/Ethereal", "berkembrockisabella/sarcasm-dynamic-selection", "LeonardoChung/Bookmon", "micheleotta/Design-Patterns", "micheleotta/Lexical-Analyzer", "micheleotta/Contact-Graph-Analyzer"]  # outros repositórios
+IGNORAR = {USER, USER + ".github.io"}  # repositórios que não devem aparecer
 CORES = {"Python": "#c2255c", "Jupyter Notebook": "#e8590c", "C++": "#f06595", "HTML": "#faa2c1",
          "JavaScript": "#e8a93a", "Java": "#9c6644", "C": "#9c36b5", "TypeScript": "#d6336c"}
 OUTRA = "#b197b8"
@@ -23,7 +24,8 @@ def repositorios():
         lote = json.loads(baixar(f"https://api.github.com/users/{USER}/repos?per_page=100&page={pagina}")[0])
         todos += lote
         if len(lote) < 100:
-            return [r for r in todos if (not r["fork"] or r["stargazers_count"] or r["name"] in INCLUIR) and r["name"] not in IGNORAR]
+            todos = [r for r in todos if (not r["fork"] or r["stargazers_count"] or r["name"] in INCLUIR) and r["name"] not in IGNORAR]
+            return todos + [json.loads(baixar(f"https://api.github.com/repos/{n}")[0]) for n in EXTRAS]
         pagina += 1
 
 def icone(lang, x, y, tam):
@@ -37,6 +39,7 @@ def desenhar(repos, avatar):
     grandes = [(466, 255), (275, 322)]
     vagas = [(262,95),(370,82),(478,95),(160,140),(304,145),(437,145),(582,138),(215,192),(568,184),(645,218),(100,228),
              (255,242),(168,290),(605,282),(570,328),(385,348),(158,360),(585,378),(455,396),(325,405),(90,310),(655,345)]
+    vagas += [(70 + 120 * (i % 6), 470 + 55 * (i // 6)) for i in range(max(0, len(repos) - len(vagas)))]  # sobra vai embaixo
     lista = sorted(repos, key=lambda r: (-r["stargazers_count"], r["name"].lower()))
     estrelados = [r for r in lista if r["stargazers_count"]][:2]
     resto = [r for r in lista if r not in estrelados]
@@ -56,11 +59,11 @@ def desenhar(repos, avatar):
     base = max(n[4] + n[5] for n in nos) + 68
     H = int(base + 26 * ((len(total) - 1) // 5) + 24)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Project map" font-family="\'Segoe UI\',Ubuntu,Helvetica,Arial,sans-serif">',
-         f'<rect width="{W}" height="{H}" rx="14" fill="#1f0d17"/>',
-         '<text x="22" y="34" font-size="12" font-weight="700" letter-spacing="3" fill="#f783ac" font-family="ui-monospace,Consolas,monospace">PROJECT MAP</text>',
-         f'<circle cx="{cx}" cy="{cy}" r="46" fill="none" stroke="#f783ac" stroke-opacity=".2"/>']
+         f'<rect width="{W}" height="{H}" rx="14" fill="#fff0f6"/>',
+         '<text x="22" y="34" font-size="12" font-weight="700" letter-spacing="3" fill="#c2255c" font-family="ui-monospace,Consolas,monospace">PROJECT MAP</text>',
+         f'<circle cx="{cx}" cy="{cy}" r="46" fill="none" stroke="#e64980" stroke-opacity=".3"/>']
     for *_, x, y, _r in nos:
-        s.append(f'<path d="M{cx} {cy}L{x} {y}" stroke="#f783ac" stroke-opacity=".13"/>')
+        s.append(f'<path d="M{cx} {cy}L{x} {y}" stroke="#e64980" stroke-opacity=".16"/>')
     for lang in total:
         g = [n for n in nos if n[1] == lang]
         if lang == "Outras":
@@ -77,12 +80,12 @@ def desenhar(repos, avatar):
         if r > 20:
             s.append(icone(lang, x, y, r * 1.2))
         curto = nome if len(nome) <= 18 else nome[:17] + "…"
-        s.append(f'<g text-anchor="middle" stroke="#1f0d17" stroke-width="3" paint-order="stroke"><text x="{x}" y="{y+r+16}" font-size="10.5" font-weight="700" fill="#fff0f6">{escape(curto)}</text>'
-                 f'<text x="{x}" y="{y+r+28}" font-size="9" fill="#c99aac" font-family="ui-monospace,Consolas,monospace">★ {estrelas}</text></g>')
+        s.append(f'<g text-anchor="middle" stroke="#fff0f6" stroke-width="3" paint-order="stroke"><text x="{x}" y="{y+r+16}" font-size="10.5" font-weight="700" fill="#4a0d29">{escape(curto)}</text>'
+                 f'<text x="{x}" y="{y+r+28}" font-size="9" fill="#8c4a63" font-family="ui-monospace,Consolas,monospace">★ {estrelas}</text></g>')
     s.append(f'<clipPath id="v"><circle cx="{cx}" cy="{cy}" r="30"/></clipPath><image href="{avatar}" x="{cx-30}" y="{cy-30}" width="60" height="60" clip-path="url(#v)"/>')
     for i, lang in enumerate(sorted(total, key=lambda l: -total[l])):
         x, y = 22 + 145 * (i % 5), int(base + 26 * (i // 5))
-        s.append(f'<rect x="{x}" y="{y-12}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y}" font-size="11" fill="#e8c4d2" font-family="ui-monospace,Consolas,monospace">{escape(lang)} · {total[lang]}</text>')
+        s.append(f'<rect x="{x}" y="{y-12}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y}" font-size="11" fill="#4a0d29" font-family="ui-monospace,Consolas,monospace">{escape(lang)} · {total[lang]}</text>')
     return "".join(s) + "</svg>"
 
 if __name__ == "__main__":
