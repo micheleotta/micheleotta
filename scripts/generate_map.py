@@ -4,8 +4,7 @@ from html import escape
 
 USER = os.environ.get("GITHUB_REPOSITORY_OWNER", "micheleotta")
 INCLUIR = {"Ethereal"}  # forks que devem aparecer mesmo assim
-EXTRAS = ["GabrielleSchultz/Ethereal", "berkembrockisabella/sarcasm-dynamic-selection", "LeonardoChung/Bookmon", "micheleotta/Design-Patterns", "micheleotta/Lexical-Analyzer", "micheleotta/Contact-Graph-Analyzer", "Gwaean/phrog-cleaner-game"]  # outros repositórios
-IGNORAR = {USER, USER + ".github.io"}  # repositórios que não devem aparecer
+EXTRAS = ["GabrielleSchultz/Ethereal", "berkembrockisabella/sarcasm-dynamic-selection", "LeonardoChung/Bookmon", "micheleotta/Design-Patterns", "micheleotta/Lexical-Analyzer", "micheleotta/Contact-Graph-Analyzer", "Gwaean/phrog-cleaner-game"]  # outros repositóriosIGNORAR = {USER, USER + ".github.io"}  # repositórios que não devem aparecer
 CORES = {"Python": "#c2255c", "Jupyter Notebook": "#e8590c", "C++": "#f06595", "HTML": "#faa2c1",
          "JavaScript": "#e8a93a", "Java": "#9c6644", "C": "#9c36b5", "TypeScript": "#d6336c"}
 OUTRA = "#b197b8"
@@ -56,8 +55,12 @@ def desenhar(repos, avatar):
     total = {}
     for n in nos:
         total[n[1]] = total.get(n[1], 0) + 1
+    legenda = {}  # conta todas as linguagens de cada projeto
+    for r in repos:
+        for l in r.get("todas") or [r["language"] or "Outras"]:
+            legenda[l] = legenda.get(l, 0) + 1
     base = max(n[4] + n[5] for n in nos) + 68
-    H = int(base + 26 * ((len(total) - 1) // 5) + 24)
+    H = int(base + 26 * ((len(legenda) - 1) // 5) + 24)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Project map" font-family="\'Segoe UI\',Ubuntu,Helvetica,Arial,sans-serif">',
          f'<rect width="{W}" height="{H}" rx="14" fill="#fff0f6"/>',
          '<text x="22" y="34" font-size="12" font-weight="700" letter-spacing="3" fill="#c2255c" font-family="ui-monospace,Consolas,monospace">PROJECT MAP</text>',
@@ -73,7 +76,8 @@ def desenhar(repos, avatar):
             mx, my = (a[3] + b[3]) / 2, (a[4] + b[4]) / 2
             qx, qy = mx + (mx - cx) * .22, my + (my - cy) * .22
             s.append(f'<path d="M{a[3]} {a[4]}Q{qx:.0f} {qy:.0f} {b[3]} {b[4]}" fill="none" stroke="{cor}" stroke-opacity=".75" stroke-width="1.4"/>')
-            s.append(f'<circle cx="{.25*a[3]+.5*qx+.25*b[3]:.0f}" cy="{.25*a[4]+.5*qy+.25*b[4]:.0f}" r="2.5" fill="{cor}"/>')
+            # bolinha que percorre a linha (ida e volta)
+            s.append(f'<circle r="2.8" fill="{cor}"><animateMotion dur="{4 + len(s) % 4}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path="M{a[3]} {a[4]}Q{qx:.0f} {qy:.0f} {b[3]} {b[4]}"/></circle>')
     for nome, lang, estrelas, x, y, r in nos:
         cor = CORES.get(lang, OUTRA)
         s.append(f'<circle cx="{x}" cy="{y}" r="{r+5}" fill="{cor}" fill-opacity=".22"/><circle cx="{x}" cy="{y}" r="{r}" fill="{cor}"/>')
@@ -83,15 +87,18 @@ def desenhar(repos, avatar):
         s.append(f'<g text-anchor="middle" stroke="#fff0f6" stroke-width="3" paint-order="stroke"><text x="{x}" y="{y+r+16}" font-size="10.5" font-weight="700" fill="#4a0d29">{escape(curto)}</text>'
                  f'<text x="{x}" y="{y+r+28}" font-size="9" fill="#8c4a63" font-family="ui-monospace,Consolas,monospace">★ {estrelas}</text></g>')
     s.append(f'<clipPath id="v"><circle cx="{cx}" cy="{cy}" r="30"/></clipPath><image href="{avatar}" x="{cx-30}" y="{cy-30}" width="60" height="60" clip-path="url(#v)"/>')
-    for i, lang in enumerate(sorted(total, key=lambda l: -total[l])):
+    for i, lang in enumerate(sorted(legenda, key=lambda l: -legenda[l])):
         x, y = 22 + 145 * (i % 5), int(base + 26 * (i // 5))
-        s.append(f'<rect x="{x}" y="{y-12}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y}" font-size="11" fill="#4a0d29" font-family="ui-monospace,Consolas,monospace">{escape(lang)} · {total[lang]}</text>')
+        s.append(f'<rect x="{x}" y="{y-12}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y}" font-size="11" fill="#4a0d29" font-family="ui-monospace,Consolas,monospace">{escape(lang)} · {legenda[lang]}</text>')
     return "".join(s) + "</svg>"
 
 if __name__ == "__main__":
     perfil = json.loads(baixar(f"https://api.github.com/users/{USER}")[0])
     img, tipo = baixar(perfil["avatar_url"] + "&s=160", api=False)
-    svg = desenhar(repositorios(), f"data:{tipo};base64," + base64.b64encode(img).decode())
+    repos = repositorios()
+    for r in repos:
+        r["todas"] = list(json.loads(baixar(r["languages_url"])[0]))
+    svg = desenhar(repos, f"data:{tipo};base64," + base64.b64encode(img).decode())
     os.makedirs("assets", exist_ok=True)
     with open("assets/language-map.svg", "w", encoding="utf-8") as f:
         f.write(svg)
