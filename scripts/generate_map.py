@@ -4,7 +4,7 @@ from html import escape
 
 USER = os.environ.get("GITHUB_REPOSITORY_OWNER", "micheleotta")
 INCLUIR = {"Ethereal"}  # forks que devem aparecer mesmo assim
-EXTRAS = ["GabrielleSchultz/Ethereal", "berkembrockisabella/sarcasm-dynamic-selection", "LeonardoChung/Bookmon", "micheleotta/Design-Patterns", "micheleotta/Lexical-Analyzer", "micheleotta/Contact-Graph-Analyzer"]  # outros repositórios
+EXTRAS = ["GabrielleSchultz/Ethereal", "berkembrockisabella/sarcasm-dynamic-selection", "LeonardoChung/Bookmon", "micheleotta/Design-Patterns", "micheleotta/Lexical-Analyzer", "micheleotta/Contact-Graph-Analyzer", "Gwaean/phrog-cleaner-game"]  # outros repositórios
 IGNORAR = {USER, USER + ".github.io"}  # repositórios que não devem aparecer
 CORES = {"Python": "#c2255c", "Jupyter Notebook": "#e8590c", "C++": "#f06595", "HTML": "#faa2c1",
          "JavaScript": "#e8a93a", "Java": "#9c6644", "C": "#9c36b5", "TypeScript": "#d6336c"}
