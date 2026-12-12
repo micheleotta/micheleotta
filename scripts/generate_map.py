@@ -3,9 +3,10 @@ import base64, json, math, os, urllib.request
 from html import escape
 
 USER = os.environ.get("GITHUB_REPOSITORY_OWNER", "micheleotta")
+INCLUIR = {"Ethereal"}  # forks que devem aparecer mesmo assim
 IGNORAR = {USER}  # adicione aqui nomes de repositórios que não devem aparecer
-CORES = {"Python": "#a61e4d", "Jupyter Notebook": "#e8590c", "C++": "#e64980", "HTML": "#f783ac",
-         "JavaScript": "#e8a93a", "Java": "#9c6644", "C": "#7a1f45", "TypeScript": "#c2255c"}
+CORES = {"Python": "#c2255c", "Jupyter Notebook": "#e8590c", "C++": "#f06595", "HTML": "#faa2c1",
+         "JavaScript": "#e8a93a", "Java": "#9c6644", "C": "#9c36b5", "TypeScript": "#d6336c"}
 OUTRA = "#b197b8"
 ICONES = {"Python": "M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z", "Jupyter Notebook": "M7.157 22.201A1.784 1.799 0 0 1 5.374 24a1.784 1.799 0 0 1-1.784-1.799 1.784 1.799 0 0 1 1.784-1.799 1.784 1.799 0 0 1 1.783 1.799zM20.582 1.427a1.415 1.427 0 0 1-1.415 1.428 1.415 1.427 0 0 1-1.416-1.428A1.415 1.427 0 0 1 19.167 0a1.415 1.427 0 0 1 1.415 1.427zM4.992 3.336A1.047 1.056 0 0 1 3.946 4.39a1.047 1.056 0 0 1-1.047-1.055A1.047 1.056 0 0 1 3.946 2.28a1.047 1.056 0 0 1 1.046 1.056zm7.336 1.517c3.769 0 7.06 1.38 8.768 3.424a9.363 9.363 0 0 0-3.393-4.547 9.238 9.238 0 0 0-5.377-1.728A9.238 9.238 0 0 0 6.95 3.73a9.363 9.363 0 0 0-3.394 4.547c1.713-2.04 5.004-3.424 8.772-3.424zm.001 13.295c-3.768 0-7.06-1.381-8.768-3.425a9.363 9.363 0 0 0 3.394 4.547A9.238 9.238 0 0 0 12.33 21a9.238 9.238 0 0 0 5.377-1.729 9.363 9.363 0 0 0 3.393-4.547c-1.712 2.044-5.003 3.425-8.772 3.425Z", "C++": "M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z", "HTML": "M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z", "JavaScript": "M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z", "Java": "M11.915 0 11.7.215C9.515 2.4 7.47 6.39 6.046 10.483c-1.064 1.024-3.633 2.81-3.711 3.551-.093.87 1.746 2.611 1.55 3.235-.198.625-1.304 1.408-1.014 1.939.1.188.823.011 1.277-.491a13.389 13.389 0 0 0-.017 2.14c.076.906.27 1.668.643 2.232.372.563.956.911 1.667.911.397 0 .727-.114 1.024-.264.298-.149.571-.33.91-.5.68-.34 1.634-.666 3.53-.604 1.903.062 2.872.39 3.559.704.687.314 1.15.664 1.925.664.767 0 1.395-.336 1.807-.9.412-.563.631-1.33.72-2.24.06-.623.055-1.32 0-2.066.454.45 1.117.604 1.213.424.29-.53-.816-1.314-1.013-1.937-.198-.624 1.642-2.366 1.549-3.236-.08-.748-2.707-2.568-3.748-3.586C16.428 6.374 14.308 2.394 12.13.215zm.175 6.038a2.95 2.95 0 0 1 2.943 2.942 2.95 2.95 0 0 1-2.943 2.943A2.95 2.95 0 0 1 9.148 8.98a2.95 2.95 0 0 1 2.942-2.942zM8.685 7.983a3.515 3.515 0 0 0-.145.997c0 1.951 1.6 3.55 3.55 3.55 1.95 0 3.55-1.598 3.55-3.55 0-.329-.046-.648-.132-.951.334.095.64.208.915.336a42.699 42.699 0 0 1 2.042 5.829c.678 2.545 1.01 4.92.846 6.607-.082.844-.29 1.51-.606 1.94-.315.431-.713.651-1.315.651-.593 0-.932-.27-1.673-.61-.741-.338-1.825-.694-3.792-.758-1.974-.064-3.073.293-3.821.669-.375.188-.659.373-.911.5s-.466.2-.752.2c-.53 0-.876-.209-1.16-.64-.285-.43-.474-1.101-.545-1.948-.141-1.693.176-4.069.823-6.614a43.155 43.155 0 0 1 1.934-5.783c.348-.167.749-.31 1.192-.425zm-3.382 4.362a.216.216 0 0 1 .13.031c-.166.56-.323 1.116-.463 1.665a33.849 33.849 0 0 0-.547 2.555 3.9 3.9 0 0 0-.2-.39c-.58-1.012-.914-1.642-1.16-2.08.315-.24 1.679-1.755 2.24-1.781zm13.394.01c.562.027 1.926 1.543 2.24 1.783-.246.438-.58 1.068-1.16 2.08a4.428 4.428 0 0 0-.163.309 32.354 32.354 0 0 0-.562-2.49 40.579 40.579 0 0 0-.482-1.652.216.216 0 0 1 .127-.03z", "C": "M16.5921 9.1962s-.354-3.298-3.627-3.39c-3.2741-.09-4.9552 2.474-4.9552 6.14 0 3.6651 1.858 6.5972 5.0451 6.5972 3.184 0 3.5381-3.665 3.5381-3.665l6.1041.365s.36 3.31-2.196 5.836c-2.552 2.5241-5.6901 2.9371-7.8762 2.9201-2.19-.017-5.2261.034-8.1602-2.97-2.938-3.0101-3.436-5.9302-3.436-8.8002 0-2.8701.556-6.6702 4.047-9.5502C7.444.72 9.849 0 12.254 0c10.0422 0 10.7172 9.2602 10.7172 9.2602z", "TypeScript": "M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"}
 
@@ -22,7 +23,7 @@ def repositorios():
         lote = json.loads(baixar(f"https://api.github.com/users/{USER}/repos?per_page=100&page={pagina}")[0])
         todos += lote
         if len(lote) < 100:
-            return [r for r in todos if not r["fork"] and r["name"] not in IGNORAR]
+            return [r for r in todos if (not r["fork"] or r["stargazers_count"] or r["name"] in INCLUIR) and r["name"] not in IGNORAR]
         pagina += 1
 
 def icone(lang, x, y, tam):
@@ -31,64 +32,57 @@ def icone(lang, x, y, tam):
     return f'<path transform="translate({x-tam/2:.1f} {y-tam/2:.1f}) scale({tam/24:.3f})" fill="#fff" d="{ICONES[lang]}"/>'
 
 def desenhar(repos, avatar):
-    W, cx, cy = 740, 370, 260
-    grupos = {}
-    for r in sorted(repos, key=lambda r: (-r["stargazers_count"], r["name"].lower())):
-        grupos.setdefault(r["language"] or "Outras", []).append(r)
-    ordem = sorted(grupos, key=lambda l: (-len(grupos[l]), l))
-    ocupado = [(cx - 44, cy - 44, cx + 44, cy + 44)]  # áreas já usadas (começa pela foto)
-    nos, inicio = [], -math.pi / 6
-    for lang in ordem:
-        setor = 2 * math.pi * len(grupos[lang]) / max(len(repos), 1)
-        meio = inicio + setor / 2  # cada linguagem fica junta, num lado do mapa
-        inicio += setor
-        for r in grupos[lang]:
-            estrelas = r["stargazers_count"]
-            raio = min(24 + 4 * estrelas, 34) if estrelas else 7
-            nome = r["name"] if len(r["name"]) <= 20 else r["name"][:19] + "…"
-            meia = max(raio + 3, len(nome) * 3.1)
-            melhor = None
-            for d in range(70, 360, 6):  # o mais perto possível do centro, sem sobrepor
-                for k in range(61):
-                    a = meio + (k + 1) // 2 * (1 if k % 2 else -1) * 0.1
-                    x, y = cx + d * 1.35 * math.cos(a), cy + d * 0.85 * math.sin(a)
-                    caixa = (x - meia, y - raio - 5, x + meia, y + raio + 19)
-                    if 12 < caixa[0] and caixa[2] < W - 12 and caixa[1] > 55 and all(
-                            caixa[2] < o[0] or caixa[0] > o[2] or caixa[3] < o[1] or caixa[1] > o[3] for o in ocupado):
-                        nota = d + abs(a - meio) * 90
-                        if melhor is None or nota < melhor[0]:
-                            melhor = (nota, x, y, caixa)
-                if melhor and d > melhor[0]:
-                    break
-            if melhor is None:  # sem espaço: coloca abaixo do mapa
-                y = max(o[3] for o in ocupado) + raio + 10
-                melhor = (0, cx, y, (cx - meia, y - raio - 5, cx + meia, y + raio + 19))
-            _, x, y, caixa = melhor
-            ocupado.append(caixa)
-            nos.append((nome, lang, estrelas, x, y, raio))
-    base = max(o[3] for o in ocupado) + 36
-    H = int(base + 26 * ((len(ordem) - 1) // 4) + 24)
+    W, cx, cy = 740, 370, 245
+    # posições fixas, copiando o agrupamento da imagem de referência
+    grandes = [(466, 255), (275, 322)]
+    vagas = [(262,95),(370,82),(478,95),(160,140),(304,145),(437,145),(582,138),(215,192),(568,184),(645,218),(100,228),
+             (255,242),(168,290),(605,282),(570,328),(385,348),(158,360),(585,378),(455,396),(325,405),(90,310),(655,345)]
+    lista = sorted(repos, key=lambda r: (-r["stargazers_count"], r["name"].lower()))
+    estrelados = [r for r in lista if r["stargazers_count"]][:2]
+    resto = [r for r in lista if r not in estrelados]
+    livres = sorted(vagas, key=lambda p: math.hypot((p[0]-cx)/1.4, p[1]-cy))[:len(resto)]
+    livres.sort(key=lambda p: math.atan2(p[1]-cy, p[0]-cx))  # em volta da foto
+    linguas = {}
+    for r in resto:
+        linguas.setdefault(r["language"] or "Outras", []).append(r)
+    ordem = ["HTML", "Jupyter Notebook", "Python", "JavaScript", "Java", "C++"]
+    resto = [r for l in sorted(linguas, key=lambda l: ordem.index(l) if l in ordem else 9) for r in linguas[l]]
+    nos = [(r, x, y, 32) for r, (x, y) in zip(estrelados, grandes)]
+    nos += [(r, x, y, 8) for r, (x, y) in zip(resto, livres)]
+    nos = [(r["name"], r["language"] or "Outras", r["stargazers_count"], x, y, raio) for r, x, y, raio in nos]
+    total = {}
+    for n in nos:
+        total[n[1]] = total.get(n[1], 0) + 1
+    base = max(n[4] + n[5] for n in nos) + 68
+    H = int(base + 26 * ((len(total) - 1) // 5) + 24)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Project map" font-family="\'Segoe UI\',Ubuntu,Helvetica,Arial,sans-serif">',
-         f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22" fill="#fff0f6" stroke="#fcc2d7"/>',
-         '<text x="24" y="36" font-size="13" font-weight="800" letter-spacing="3" fill="#c2255c">PROJECT MAP</text>']
-    for lang in ordem:
+         f'<rect width="{W}" height="{H}" rx="14" fill="#1f0d17"/>',
+         '<text x="22" y="34" font-size="12" font-weight="700" letter-spacing="3" fill="#f783ac" font-family="ui-monospace,Consolas,monospace">PROJECT MAP</text>',
+         f'<circle cx="{cx}" cy="{cy}" r="46" fill="none" stroke="#f783ac" stroke-opacity=".2"/>']
+    for *_, x, y, _r in nos:
+        s.append(f'<path d="M{cx} {cy}L{x} {y}" stroke="#f783ac" stroke-opacity=".13"/>')
+    for lang in total:
         g = [n for n in nos if n[1] == lang]
         if lang == "Outras":
             continue
+        cor = CORES.get(lang, OUTRA)
         for a, b in zip(g, g[1:]):
             mx, my = (a[3] + b[3]) / 2, (a[4] + b[4]) / 2
-            s.append(f'<path d="M{a[3]:.0f} {a[4]:.0f}Q{mx+(mx-cx)*.2:.0f} {my+(my-cy)*.2:.0f} {b[3]:.0f} {b[4]:.0f}" fill="none" stroke="{CORES.get(lang, OUTRA)}" stroke-opacity=".4" stroke-width="1.4"/>')
+            qx, qy = mx + (mx - cx) * .22, my + (my - cy) * .22
+            s.append(f'<path d="M{a[3]} {a[4]}Q{qx:.0f} {qy:.0f} {b[3]} {b[4]}" fill="none" stroke="{cor}" stroke-opacity=".75" stroke-width="1.4"/>')
+            s.append(f'<circle cx="{.25*a[3]+.5*qx+.25*b[3]:.0f}" cy="{.25*a[4]+.5*qy+.25*b[4]:.0f}" r="2.5" fill="{cor}"/>')
     for nome, lang, estrelas, x, y, r in nos:
         cor = CORES.get(lang, OUTRA)
-        s.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r+4}" fill="{cor}" fill-opacity=".18"/><circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{cor}"/>')
-        if estrelas:
+        s.append(f'<circle cx="{x}" cy="{y}" r="{r+5}" fill="{cor}" fill-opacity=".22"/><circle cx="{x}" cy="{y}" r="{r}" fill="{cor}"/>')
+        if r > 20:
             s.append(icone(lang, x, y, r * 1.2))
-        extra = f" ★ {estrelas}" if estrelas else ""
-        s.append(f'<text x="{x:.0f}" y="{y+r+14:.0f}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4a0d29" stroke="#fff0f6" stroke-width="3" paint-order="stroke">{escape(nome)}{extra}</text>')
-    s.append(f'<clipPath id="v"><circle cx="{cx}" cy="{cy}" r="34"/></clipPath><image href="{avatar}" x="{cx-34}" y="{cy-34}" width="68" height="68" clip-path="url(#v)"/><circle cx="{cx}" cy="{cy}" r="36" fill="none" stroke="#e64980" stroke-width="2.5"/>')
-    for i, lang in enumerate(ordem):
-        x, y = 24 + 178 * (i % 4), base + 26 * (i // 4)
-        s.append(f'<rect x="{x}" y="{y-12:.0f}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y:.0f}" font-size="12" fill="#4a0d29">{escape(lang)} · {len(grupos[lang])}</text>')
+        curto = nome if len(nome) <= 18 else nome[:17] + "…"
+        s.append(f'<g text-anchor="middle" stroke="#1f0d17" stroke-width="3" paint-order="stroke"><text x="{x}" y="{y+r+16}" font-size="10.5" font-weight="700" fill="#fff0f6">{escape(curto)}</text>'
+                 f'<text x="{x}" y="{y+r+28}" font-size="9" fill="#c99aac" font-family="ui-monospace,Consolas,monospace">★ {estrelas}</text></g>')
+    s.append(f'<clipPath id="v"><circle cx="{cx}" cy="{cy}" r="30"/></clipPath><image href="{avatar}" x="{cx-30}" y="{cy-30}" width="60" height="60" clip-path="url(#v)"/>')
+    for i, lang in enumerate(sorted(total, key=lambda l: -total[l])):
+        x, y = 22 + 145 * (i % 5), int(base + 26 * (i // 5))
+        s.append(f'<rect x="{x}" y="{y-12}" width="16" height="16" rx="4" fill="{CORES.get(lang, OUTRA)}"/>{icone(lang, x+8, y-4, 11)}<text x="{x+23}" y="{y}" font-size="11" fill="#e8c4d2" font-family="ui-monospace,Consolas,monospace">{escape(lang)} · {total[lang]}</text>')
     return "".join(s) + "</svg>"
 
 if __name__ == "__main__":
