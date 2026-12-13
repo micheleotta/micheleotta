@@ -1,6 +1,6 @@
 <p align="center"><img src="./assets/sakura-header.svg" width="100%" alt="Michele Otta" /></p>
 
-<h2 align="center">What I’ve been building</h2>
+<h2 align="center">What I’ve been building 💭</h2>
 <p align="center"><img src="./assets/language-map.svg" width="100%" alt="Map of the languages in my repositories" /></p>
 
 
