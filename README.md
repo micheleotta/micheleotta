@@ -1,42 +1,30 @@
-# Hi, I'm Michele! 👋
-🎓 Computer Science and Information Systems Student
+<p align="center"><img src="./assets/sakura-header.svg" width="100%" alt="Michele Otta" /></p>
 
- 🌸 Interested in Machine Learning, NLP, Software Development, and Data Science
-
-
-## 💻 Technologies
-**Languages**
-
-![C](https://img.shields.io/badge/C-A8B9CC?style=for-the-badge&logo=c&logoColor=black)
-![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-
-**Machine Learning & Data Science**
-
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
-
-**Web Development**
-
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-
-**Database**
-
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+<h2 align="center">What I’ve been building 💭</h2>
+<p align="center"><img src="./assets/language-map.svg" width="100%" alt="Map of the languages in my repositories" /></p>
 
 
-## Contact me
-<p align="left">
-  <a href="https://www.linkedin.com/in/michele-otta-718a15334/">
-    <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" />
-  </a>
- 
-  <a href="mailto:micheleotta@gmail.com">
-    <img src="https://img.shields.io/badge/Email-micheleotta%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white" />
-  </a>
+<h2 align="center">Tech Stack</h2>
+<p align="center">
+<img src="https://img.shields.io/badge/C-7a1f45?style=for-the-badge&logo=c&logoColor=white" alt="C" />
+<img src="https://img.shields.io/badge/C%2B%2B-a61e4d?style=for-the-badge&logo=cplusplus&logoColor=white" alt="C++" />
+<img src="https://img.shields.io/badge/Python-c2255c?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+<br/>
+<img src="https://img.shields.io/badge/scikit--learn-d6336c?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="scikit-learn" />
+<img src="https://img.shields.io/badge/Pandas-e64980?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas" />
+<br/>
+<img src="https://img.shields.io/badge/React-f06595?style=for-the-badge&logo=react&logoColor=white" alt="React" />
+<img src="https://img.shields.io/badge/Node.js-f783ac?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+<img src="https://img.shields.io/badge/MySQL-faa2c1?style=for-the-badge&logo=mysql&logoColor=4a0d29" alt="MySQL" />
+</p>
+
+
+<h2 align="center">Contact me</h2>
+<p align="center">
+<a href="https://www.linkedin.com/in/michele-otta-718a15334/"><img src="https://img.shields.io/badge/LinkedIn-c2255c?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+<a href="mailto:micheleotta@gmail.com"><img src="https://img.shields.io/badge/Email-e64980?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/micheleotta/micheleotta/gh-pages/snake.gif" alt="Snake animation" />
+<img src="https://raw.githubusercontent.com/micheleotta/micheleotta/gh-pages/snake.gif" width="100%" alt="Snake eating my contributions" />
 </p>
